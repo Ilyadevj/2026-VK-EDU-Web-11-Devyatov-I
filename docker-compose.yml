@@ -10,14 +10,26 @@ x-app: &app
     EMAIL_HOST: maildev
   volumes:
     - .:/app
-    - media:/app/media
+    - media:/app/uploads
 
 services:
   web:
     <<: *app
     ports:
       - "127.0.0.1:8000:8000"
-    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+      python manage.py collectstatic --noinput &&
+      exec gunicorn --config deploy/gunicorn.conf.py"
+    volumes:
+      - .:/app
+      - media:/app/uploads
+      - collected-static:/app/static
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), timeout=1).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
     depends_on:
       db:
         condition: service_healthy
@@ -29,7 +41,7 @@ services:
     command: celery -A application worker --loglevel=INFO --concurrency=2
     depends_on:
       web:
-        condition: service_started
+        condition: service_healthy
       redis:
         condition: service_healthy
 
@@ -41,6 +53,24 @@ services:
         condition: service_started
       redis:
         condition: service_healthy
+
+  nginx:
+    image: nginx:1.28-alpine
+    ports:
+      - "127.0.0.1:80:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - collected-static:/app/static:ro
+      - media:/app/uploads:ro
+    depends_on:
+      web:
+        condition: service_healthy
+
+  echo:
+    <<: *app
+    command: gunicorn --bind 0.0.0.0:8081 --workers 2 benchmarks.echo_wsgi:application
+    ports:
+      - "127.0.0.1:8081:8081"
 
   db:
     image: postgres:16-alpine
@@ -85,5 +115,6 @@ services:
 
 volumes:
   media:
+  collected-static:
   postgres:
   redis:

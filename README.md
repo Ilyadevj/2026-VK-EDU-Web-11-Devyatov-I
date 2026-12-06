@@ -10,9 +10,9 @@ docker compose up --build -d
 docker compose exec web python manage.py createsuperuser
 ```
 
-Откройте http://localhost:8000/. Админка доступна по адресу http://localhost:8000/admin/.
+Откройте http://localhost/. Админка доступна по адресу http://localhost/admin/.
 В `.env.docker` задайте собственные `SECRET_KEY`, `POSTGRES_PASSWORD`, `CENTRIFUGO_HTTP_API_KEY` и `CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY` перед первым запуском.
-Данные PostgreSQL и пользовательские файлы хранятся в отдельных volumes.
+Nginx проксирует запросы к двум WSGI-воркерам Gunicorn. Статика доступна по `/static/`, пользовательские файлы — по `/uploads/`. PostgreSQL, собранная статика и загрузки хранятся в отдельных volumes.
 
 ## Локальный запуск
 
@@ -20,6 +20,7 @@ docker compose exec web python manage.py createsuperuser
 
 ```bash
 cp .env.docker .env.local
+# В .env.local укажите DEBUG=1 и SITE_URL=http://localhost:8000
 docker compose up -d db redis centrifugo maildev
 python3 -m venv .venv
 source .venv/bin/activate
@@ -35,13 +36,28 @@ python manage.py runserver
 
 ## Уведомления и поиск
 
-- Откройте один вопрос в двух окнах. После публикации ответа первое отображение
-  обновится через WebSocket. На следующих страницах появится уведомление.
+- Откройте один вопрос в двух окнах. После публикации ответа первая страница
+  ответов обновится через WebSocket. На следующих страницах появится уведомление.
 - Письма от приложения можно прочитать в [MailDev](http://localhost:1080/).
 - Поиск ищет слова и их префиксы в заголовках и тексте. Подсказки появляются
   после короткой паузы при вводе.
 - Celery Beat каждые пять минут обновляет два блока боковой колонки. Redis
   использует отдельные базы для кэша, очереди, расписания и результатов.
+
+## WSGI и нагрузочная проверка
+
+[Тестовый документ Nginx](http://localhost/sample.html), [тот же файл напрямую через Gunicorn](http://localhost:8000/sample.html).
+
+У независимого WSGI-приложения на порту 8081 можно проверить GET и POST,
+включая повторяющиеся поля:
+
+```bash
+curl -fsS 'http://localhost:8081/?name=one&name=two'
+curl -fsS --data 'answer=42&empty=' 'http://localhost:8081/?source=demo'
+```
+
+Команда `./benchmarks/run-ab.sh` выполняет пять измерений. Для запуска нужны
+`ab` и `curl`. [Результаты и расчёты](benchmarks/README.md).
 
 ## Демонстрационные данные
 

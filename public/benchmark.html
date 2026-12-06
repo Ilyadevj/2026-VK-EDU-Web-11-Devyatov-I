@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестовый документ · Разбор</title>
+</head>
+<body>
+  <main>
+    <h1>Тестовый документ</h1>
+    <p>Один документ используется для сравнения способов отдачи HTTP-ответов.</p>
+    <table>
+      <thead><tr><th>Сервер</th><th>Документ</th></tr></thead>
+      <tbody>
+{% for server, document in metrics %}        <tr><td>{{ server }}</td><td>{{ document }}</td></tr>
+{% endfor %}      </tbody>
+    </table>
+    <p>Подготовлен <time datetime="{{ generated_at }}">{{ generated_at }}</time>.</p>
+  </main>
+</body>
+</html>

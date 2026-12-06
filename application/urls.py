@@ -3,7 +3,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from . import benchmark_views
+
 urlpatterns = [
+    path("sample.html", benchmark_views.sample, name="benchmark_sample"),
+    path("bench/dynamic/", benchmark_views.uncached_document, name="benchmark_dynamic"),
+    path("bench/cache/", benchmark_views.cached_document, name="benchmark_cache"),
     path("admin/", admin.site.urls),
     path("", include("questions.urls")),
     path("", include("core.urls")),
