@@ -2,10 +2,12 @@
 {% block title %}{{ heading|default:'Новые вопросы' }} · Разбор{% endblock %}
 {% block content %}
   {% include 'components/page_heading.html' with heading=heading|default:'Новые вопросы' description='Спрашивайте о веб-разработке и делитесь опытом.' %}
+  {% block feed_navigation %}
   <nav class="feed-nav" aria-label="Сортировка вопросов">
     <a href="{% url 'index' %}" {% if not sort %}aria-current="page"{% endif %}>Новые</a>
     <a href="{% url 'hot' %}" {% if sort == 'hot' %}aria-current="page"{% endif %}>Лучшие</a>
   </nav>
+  {% endblock %}
   <div class="entries">
     {% for question in questions %}
       {% include 'components/question_card.html' %}

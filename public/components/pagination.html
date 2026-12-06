@@ -1,10 +1,21 @@
-{% if mock_pages %}
+{% if page.has_other_pages %}
 <nav aria-label="Страницы" class="mt-4">
   <ul class="pagination">
-    <li class="page-item active"><span class="page-link" aria-current="page">1</span></li>
-    <li class="page-item"><a class="page-link" href="?page=2">2</a></li>
-    <li class="page-item"><a class="page-link" href="?page=3">3</a></li>
-    <li class="page-item"><a class="page-link" href="?page=2" aria-label="Следующая страница">→</a></li>
+    {% if page.has_previous %}
+      <li class="page-item"><a class="page-link" href="{% querystring page=page.previous_page_number %}{{ anchor }}" aria-label="Предыдущая страница">←</a></li>
+    {% endif %}
+    {% for number in page.navigation %}
+      {% if number == page.number %}
+        <li class="page-item active"><span class="page-link" aria-current="page">{{ number }}</span></li>
+      {% elif number == page.paginator.ELLIPSIS %}
+        <li class="page-item disabled"><span class="page-link">{{ number }}</span></li>
+      {% else %}
+        <li class="page-item"><a class="page-link" href="{% querystring page=number %}{{ anchor }}">{{ number }}</a></li>
+      {% endif %}
+    {% endfor %}
+    {% if page.has_next %}
+      <li class="page-item"><a class="page-link" href="{% querystring page=page.next_page_number %}{{ anchor }}" aria-label="Следующая страница">→</a></li>
+    {% endif %}
   </ul>
 </nav>
 {% endif %}
