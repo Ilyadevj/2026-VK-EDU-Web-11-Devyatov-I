@@ -1,0 +1,13 @@
+<article class="entry answer-card" id="answer-{{ answer.id }}">
+  {% include 'components/vote.html' with item=answer %}
+  <div class="entry-content">
+    <div class="entry-text">{{ answer.text|linebreaksbr }}</div>
+    <div class="entry-meta">
+      {% include 'components/byline.html' with item=answer %}
+      <label class="accepted">
+        <input class="form-check-input m-0" type="checkbox" {% if answer.is_correct %}checked{% endif %}>
+        Правильный ответ
+      </label>
+    </div>
+  </div>
+</article>

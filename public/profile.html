@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Профиль · Разбор{% endblock %}
+{% block content %}
+  {% include 'components/page_heading.html' with heading='Профиль' %}
+  <form class="form-panel field-stack" method="post" enctype="multipart/form-data" data-preview-form>
+    {% if request.GET.example == 'error' %}
+      <div class="alert alert-danger" role="alert">Проверьте поля и попробуйте ещё раз.</div>
+    {% endif %}
+    <div class="profile-avatar">{% include 'components/avatar.html' %}</div>
+    <div>
+      <label class="form-label" for="email">Электронная почта</label>
+      <input class="form-control" id="email" name="email" type="email" maxlength="254" value="maria@example.com" autocomplete="email" required>
+    </div>
+    <div>
+      <label class="form-label" for="nick">Никнейм</label>
+      <input class="form-control" id="nick" name="nick" maxlength="80" value="{{ preview_user }}" autocomplete="nickname" required>
+    </div>
+    <div>
+      <label class="form-label" for="avatar">Новый аватар</label>
+      <input class="form-control{% if request.GET.example == 'error' %} is-invalid{% endif %}" id="avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="avatar-help{% if request.GET.example == 'error' %} avatar-error{% endif %}">
+      <div class="form-text" id="avatar-help">PNG, JPEG или WebP. До 2 МБ.</div>
+      {% if request.GET.example == 'error' %}<div class="invalid-feedback" id="avatar-error">Размер файла превышает 2 МБ.</div>{% endif %}
+    </div>
+    <div><button class="btn btn-primary" type="submit">Сохранить</button></div>
+  </form>
+{% endblock %}
