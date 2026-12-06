@@ -2,7 +2,7 @@
 <nav aria-label="Страницы" class="mt-4">
   <ul class="pagination">
     {% if page.has_previous %}
-      <li class="page-item"><a class="page-link" href="{% querystring page=page.previous_page_number %}{{ anchor }}" aria-label="Предыдущая страница">←</a></li>
+      <li class="page-item"><a class="page-link" href="{{ pagination_path }}{% querystring page=page.previous_page_number answer=None new_answer=None %}{{ anchor }}" aria-label="Предыдущая страница">←</a></li>
     {% endif %}
     {% for number in page.navigation %}
       {% if number == page.number %}
@@ -10,11 +10,11 @@
       {% elif number == page.paginator.ELLIPSIS %}
         <li class="page-item disabled"><span class="page-link">{{ number }}</span></li>
       {% else %}
-        <li class="page-item"><a class="page-link" href="{% querystring page=number %}{{ anchor }}">{{ number }}</a></li>
+        <li class="page-item"><a class="page-link" href="{{ pagination_path }}{% querystring page=number answer=None new_answer=None %}{{ anchor }}">{{ number }}</a></li>
       {% endif %}
     {% endfor %}
     {% if page.has_next %}
-      <li class="page-item"><a class="page-link" href="{% querystring page=page.next_page_number %}{{ anchor }}" aria-label="Следующая страница">→</a></li>
+      <li class="page-item"><a class="page-link" href="{{ pagination_path }}{% querystring page=page.next_page_number answer=None new_answer=None %}{{ anchor }}" aria-label="Следующая страница">→</a></li>
     {% endif %}
   </ul>
 </nav>

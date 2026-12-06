@@ -18,10 +18,12 @@
         <img src="{% static 'img/brand.png' %}" alt="" width="34" height="34">
         Разбор
       </a>
-      <form class="site-search" role="search" method="get" action="{% url 'index' %}">
+      <form class="site-search" role="search" method="get" action="{% url 'search' %}" data-suggestions-url="{% url 'suggestions' %}">
         <label class="visually-hidden" for="site-search">Поиск вопросов</label>
         <span class="search-icon" aria-hidden="true"></span>
-        <input class="form-control" id="site-search" name="q" type="search" placeholder="Поиск по вопросам…" maxlength="120">
+        <input class="form-control" id="site-search" name="q" type="search" placeholder="Поиск по вопросам…" maxlength="120" value="{{ query }}"
+          autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false">
+        <ul class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Подсказки поиска" hidden></ul>
       </form>
       <div class="header-actions">
         {% if user.is_authenticated %}
@@ -70,6 +72,7 @@
     </div>
   </div>
   <script defer src="{% static 'js/actions.js' %}"></script>
+  <script defer src="{% static 'js/search.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

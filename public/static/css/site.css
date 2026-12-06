@@ -216,3 +216,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .vote-button:disabled { opacity: .66; }
 .accepted[aria-pressed=true] { border-color: #b6e2cf; background: #e6f7ee; }
 .header-actions .header-link { font-size: .9rem; }
+.search-suggestions {
+  position: absolute;
+  z-index: 10;
+  inset: calc(100% + .35rem) 0 auto;
+  max-height: 19rem;
+  overflow: auto;
+  list-style: none;
+  padding: .3rem;
+  margin: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  box-shadow: 0 .45rem 1.15rem rgb(35 29 92 / .13);
+}
+.search-suggestions a {
+  display: block;
+  padding: .55rem .65rem;
+  border-radius: .35rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.search-suggestions a:hover, .search-suggestions a[aria-selected=true] { background: var(--accent-light); }

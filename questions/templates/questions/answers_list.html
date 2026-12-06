@@ -1,0 +1,14 @@
+<div class="entries" id="answer-list" data-total="{{ page.paginator.count }}">
+  {% if new_answer %}
+    <section class="entries" aria-label="Новый ответ">
+      <p class="mb-0 text-success fw-semibold">Новый ответ</p>
+      {% include 'components/answer_card.html' with answer=new_answer %}
+    </section>
+  {% endif %}
+  {% for answer in answers %}
+    {% include 'components/answer_card.html' %}
+  {% empty %}
+    <p class="empty-state" id="no-answers">Пока нет ни одного ответа к этому вопросу.</p>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' with anchor='#answers' pagination_path=question.get_absolute_url %}

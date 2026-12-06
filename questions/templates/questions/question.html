@@ -1,18 +1,16 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{{ question.title }} · Разбор{% endblock %}
 {% block content %}
   <a class="back-link" href="{% url 'index' %}">← К вопросам</a>
   {% include 'components/question_card.html' with detail=True %}
-  <section class="answers" id="answers">
+  <section class="answers" id="answers"
+    {% if ws_url %}data-ws-url="{{ ws_url }}" data-channel="{{ answer_channel }}"
+      data-page="{{ page.number }}" data-token-url="{% url 'centrifugo_token' %}"
+      data-fragment-url="{% url 'answers_fragment' question.pk %}"{% endif %}>
     <h2>Ответы</h2>
-    <div class="entries" id="answer-list">
-      {% for answer in answers %}
-        {% include 'components/answer_card.html' %}
-      {% empty %}
-        <p class="empty-state" id="no-answers">Пока нет ни одного ответа к этому вопросу.</p>
-      {% endfor %}
-    </div>
-    {% include 'components/pagination.html' with anchor='#answers' %}
+    <p id="live-answer-notice" class="alert alert-info" role="status" hidden></p>
+    <div id="answer-fragment">{% include 'questions/answers_list.html' %}</div>
   </section>
   {% if user.is_authenticated %}
     <section class="form-panel answer-form">
@@ -27,5 +25,12 @@
     <p class="form-panel answer-form">
       <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode:'' }}">Войдите</a>, чтобы ответить.
     </p>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if ws_url %}
+    <script defer src="{% static 'js/centrifuge.js' %}"></script>
+    <script defer src="{% static 'js/realtime.js' %}"></script>
   {% endif %}
 {% endblock %}

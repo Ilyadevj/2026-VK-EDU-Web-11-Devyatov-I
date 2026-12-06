@@ -1,2 +1,5 @@
+from .sidebar import sidebar_data
+
+
 def sidebar(request):
-    return {"popular_tags": (), "best_members": ()}
+    return sidebar_data()

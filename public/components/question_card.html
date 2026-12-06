@@ -13,7 +13,7 @@
     </div>
     <div class="entry-meta">
       {% include 'components/byline.html' with item=question %}
-      <a class="answer-count" href="{{ question.get_absolute_url }}#answers">Ответов: {{ question.answer_count }}</a>
+      <a class="answer-count" {% if detail %}data-answer-count{% endif %} href="{{ question.get_absolute_url }}#answers">Ответов: {{ question.answer_count }}</a>
     </div>
   </div>
 </article>
