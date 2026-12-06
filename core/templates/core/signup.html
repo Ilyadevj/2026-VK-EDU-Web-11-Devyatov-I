@@ -2,35 +2,9 @@
 {% block title %}Регистрация · Разбор{% endblock %}
 {% block content %}
   {% include 'components/page_heading.html' with heading='Регистрация' %}
-  <form class="form-panel field-stack" method="post" enctype="multipart/form-data" data-preview-form>
-    <div>
-      <label class="form-label" for="username">Логин</label>
-      <input class="form-control" id="username" name="username" maxlength="150" autocomplete="username" required>
-    </div>
-    <div>
-      <label class="form-label" for="email">Электронная почта</label>
-      <input class="form-control{% if request.GET.example == 'error' %} is-invalid{% endif %}" id="email" name="email" type="email" maxlength="254" autocomplete="email" aria-describedby="email-help{% if request.GET.example == 'error' %} email-error{% endif %}" required>
-      <div class="form-text" id="email-help">На этот адрес приходят уведомления об ответах.</div>
-      {% if request.GET.example == 'error' %}<div class="invalid-feedback" id="email-error">Введите корректный адрес.</div>{% endif %}
-    </div>
-    <div>
-      <label class="form-label" for="nick">Никнейм</label>
-      <input class="form-control" id="nick" name="nick" maxlength="80" autocomplete="nickname" required>
-    </div>
-    <div>
-      <label class="form-label" for="password1">Пароль</label>
-      <input class="form-control" id="password1" name="password1" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-help" required>
-      <div class="form-text" id="password-help">Не менее 8 символов.</div>
-    </div>
-    <div>
-      <label class="form-label" for="password2">Пароль ещё раз</label>
-      <input class="form-control" id="password2" name="password2" type="password" autocomplete="new-password" required>
-    </div>
-    <div>
-      <label class="form-label" for="avatar">Аватар</label>
-      <input class="form-control" id="avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="avatar-help">
-      <div class="form-text" id="avatar-help">PNG, JPEG или WebP. До 2 МБ.</div>
-    </div>
+  <form class="form-panel field-stack" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include 'components/form_fields.html' %}
     <div><button class="btn btn-primary" type="submit">Создать аккаунт</button></div>
     <p class="mb-0">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
   </form>

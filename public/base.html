@@ -24,12 +24,18 @@
         <input class="form-control" id="site-search" name="q" type="search" placeholder="Поиск по вопросам…" maxlength="120">
       </form>
       <div class="header-actions">
-        <a class="btn btn-primary ask-button" href="{% url 'ask' %}"><span aria-hidden="true">+</span> Задать вопрос</a>
-        {% if preview_user %}
-          <a class="account" href="{% url 'profile' %}">{% include 'components/avatar.html' %} {{ preview_user }}</a>
-          <a class="header-link" href="{% url 'index' %}">Выйти</a>
+        {% if user.is_authenticated %}
+          <a class="btn btn-primary ask-button" href="{% url 'ask' %}"><span aria-hidden="true">+</span> Задать вопрос</a>
+          <a class="account" href="{% url 'profile' %}">
+            {% include 'components/avatar.html' with profile=user.profile %}
+            {{ user.profile.nick|default:user.get_username }}
+          </a>
+          {% include 'components/logout.html' with destination=request.get_full_path %}
         {% else %}
-          <a class="header-link" href="{% url 'login' %}">Войти</a>
+          <span tabindex="0" title="Войдите, чтобы задать вопрос">
+            <button type="button" class="btn btn-primary ask-button" disabled><span aria-hidden="true">+</span> Задать вопрос</button>
+          </span>
+          <a class="header-link" href="{% url 'login' %}?next={{ request.get_full_path|urlencode:'' }}">Войти</a>
           <a class="btn btn-outline-secondary" href="{% url 'signup' %}">Регистрация</a>
         {% endif %}
       </div>
@@ -38,6 +44,12 @@
   <div class="container site-content">
     <div class="row gy-4 gx-lg-5">
       <main class="col-lg-8" id="content">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible" role="status">
+            {{ message }}
+            <button class="btn-close" data-bs-dismiss="alert" type="button" aria-label="Закрыть"></button>
+          </div>
+        {% endfor %}
         {% block content %}{% include 'components/page_heading.html' with heading='Вопросы и ответы' %}{% endblock %}
       </main>
       <aside class="col-lg-4" aria-label="Сообщество">{% include 'components/sidebar.html' %}</aside>
@@ -49,7 +61,15 @@
       <span>Вопросы и ответы о веб-разработке</span>
     </div>
   </footer>
-  {% if preview %}<script defer src="{% static 'js/preview.js' %}"></script>{% endif %}
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div class="toast text-bg-danger" id="action-error" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" data-error-text></div>
+        <button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" type="button" aria-label="Закрыть"></button>
+      </div>
+    </div>
+  </div>
+  <script defer src="{% static 'js/actions.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

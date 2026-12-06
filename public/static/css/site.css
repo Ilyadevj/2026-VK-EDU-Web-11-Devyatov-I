@@ -185,7 +185,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .answers, .answer-form { margin-top: 1.75rem; }
 .answers h2, .answer-form h2 { font-size: 1.3rem; margin-bottom: .85rem; }
 .accepted { display: inline-flex; gap: .4rem; align-items: center; font-size: .84rem; color: var(--muted); }
-.accepted:has(input:checked) { color: #166847; font-weight: 650; }
+.accepted[aria-pressed=true], .accepted.is-correct { color: #166847; font-weight: 650; }
 .form-label { font-weight: 640; }
 .form-text { color: var(--muted); }
 .form-control { min-width: 0; background-color: white; border-radius: .55rem; }
@@ -209,3 +209,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   .entry { grid-template-columns: 1.9rem minmax(0, 1fr); }
   .vote-button { min-height: 1.95rem; }
 }
+
+.field-stack label { display: block; margin-bottom: .35rem; font-weight: 640; }
+.field-stack [aria-invalid=true] { border-color: var(--bs-danger); }
+.field-stack .form-text ul { margin: .25rem 0 0; padding-left: 1.15rem; }
+.vote-button:disabled { opacity: .66; }
+.accepted[aria-pressed=true] { border-color: #b6e2cf; background: #e6f7ee; }
+.header-actions .header-link { font-size: .9rem; }

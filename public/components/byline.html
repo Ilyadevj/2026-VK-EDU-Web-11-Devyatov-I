@@ -1,5 +1,5 @@
 <div class="byline">
-  {% include 'components/avatar.html' %}
+  {% include 'components/avatar.html' with profile=item.author.profile %}
   <span class="author">{{ item.author_name }}</span>
   <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:'j E, H:i' }}</time>
 </div>
