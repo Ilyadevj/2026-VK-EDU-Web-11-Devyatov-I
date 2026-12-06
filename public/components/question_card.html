@@ -1,5 +1,5 @@
 <article class="entry question-card">
-  {% include 'components/vote.html' with item=question %}
+  {% include 'components/vote.html' with item=question vote_url='question_vote' %}
   <div class="entry-content">
     {% if detail %}
       <h1>{{ question.title }}</h1>

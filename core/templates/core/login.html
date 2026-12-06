@@ -1,20 +1,17 @@
 {% extends 'base.html' %}
 {% block title %}Вход · Разбор{% endblock %}
 {% block content %}
-  {% include 'components/page_heading.html' with heading='Войти' %}
-  <form class="form-panel field-stack" method="post" data-preview-form>
-    {% if request.GET.example == 'error' %}
-      <div class="alert alert-danger" role="alert">Проверьте логин и пароль.</div>
-    {% endif %}
-    <div>
-      <label class="form-label" for="username">Логин</label>
-      <input class="form-control" id="username" name="username" maxlength="150" autocomplete="username" required>
-    </div>
-    <div>
-      <label class="form-label" for="password">Пароль</label>
-      <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
-    </div>
-    <div><button class="btn btn-primary" type="submit">Войти</button></div>
-    <p class="mb-0">Впервые на Разборе? <a href="{% url 'signup' %}">Зарегистрироваться</a></p>
-  </form>
+  {% if user.is_authenticated %}
+    {% include 'components/page_heading.html' with heading='Вы вошли в аккаунт' %}
+    <div class="form-panel">{% include 'components/logout.html' with destination=next %}</div>
+  {% else %}
+    {% include 'components/page_heading.html' with heading='Войти' %}
+    <form class="form-panel field-stack" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include 'components/form_fields.html' %}
+      <div><button class="btn btn-primary" type="submit">Войти</button></div>
+      <p class="mb-0">Впервые на Разборе? <a href="{% url 'signup' %}">Зарегистрироваться</a></p>
+    </form>
+  {% endif %}
 {% endblock %}

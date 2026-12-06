@@ -5,22 +5,27 @@
   {% include 'components/question_card.html' with detail=True %}
   <section class="answers" id="answers">
     <h2>Ответы</h2>
-    <div class="entries">
+    <div class="entries" id="answer-list">
       {% for answer in answers %}
         {% include 'components/answer_card.html' %}
       {% empty %}
-        <p class="empty-state">Пока нет ни одного ответа к этому вопросу.</p>
+        <p class="empty-state" id="no-answers">Пока нет ни одного ответа к этому вопросу.</p>
       {% endfor %}
     </div>
     {% include 'components/pagination.html' with anchor='#answers' %}
   </section>
-  <section class="form-panel answer-form">
-    <h2>Ваш ответ</h2>
-    <form method="post" data-preview-form>
-      <label class="form-label" for="answer-text">Текст ответа</label>
-      <textarea class="form-control" id="answer-text" name="text" rows="5" maxlength="10000" required></textarea>
-      <div class="form-text">До 10 000 символов.</div>
-      <button class="btn btn-primary mt-3" type="submit">Отправить ответ</button>
-    </form>
-  </section>
+  {% if user.is_authenticated %}
+    <section class="form-panel answer-form">
+      <h2>Ваш ответ</h2>
+      <form class="field-stack" method="post">
+        {% csrf_token %}
+        {% include 'components/form_fields.html' %}
+        <div><button class="btn btn-primary" type="submit">Отправить ответ</button></div>
+      </form>
+    </section>
+  {% else %}
+    <p class="form-panel answer-form">
+      <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode:'' }}">Войдите</a>, чтобы ответить.
+    </p>
+  {% endif %}
 {% endblock %}

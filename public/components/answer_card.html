@@ -1,13 +1,21 @@
-<article class="entry answer-card" id="answer-{{ answer.id }}">
-  {% include 'components/vote.html' with item=answer %}
+<article class="entry answer-card" id="answer-{{ answer.pk }}">
+  {% include 'components/vote.html' with item=answer vote_url='answer_vote' %}
   <div class="entry-content">
     <div class="entry-text">{{ answer.text|linebreaksbr }}</div>
     <div class="entry-meta">
       {% include 'components/byline.html' with item=answer %}
-      <label class="accepted">
-        <input class="form-check-input m-0" type="checkbox" {% if answer.is_correct %}checked{% endif %}>
-        Правильный ответ
-      </label>
+      {% if user.pk == question.author_id %}
+        <form method="post" action="{% url 'correct_answer' %}" data-correct>
+          {% csrf_token %}
+          <input type="hidden" name="question_id" value="{{ question.pk }}">
+          <input type="hidden" name="answer_id" value="{{ answer.pk }}">
+          <button type="submit" class="btn btn-sm accepted" aria-pressed="{% if answer.is_correct %}true{% else %}false{% endif %}">
+            <span aria-hidden="true">✓</span> Правильный ответ
+          </button>
+        </form>
+      {% elif answer.is_correct %}
+        <span class="accepted is-correct"><span aria-hidden="true">✓</span> Правильный ответ</span>
+      {% endif %}
     </div>
   </div>
 </article>

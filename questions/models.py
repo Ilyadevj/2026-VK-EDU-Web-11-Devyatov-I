@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import Count, OuterRef, Subquery, Value
+from django.db.models import Count, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone
@@ -33,7 +33,18 @@ class AuthoredEntry(models.Model):
         return profile.nick if profile and profile.nick else self.author.get_username()
 
 
-class QuestionQuerySet(models.QuerySet):
+class EntryQuerySet(models.QuerySet):
+    def with_vote(self, user):
+        if not user or not user.is_authenticated:
+            return self
+        vote_relation = self.model._meta.get_field("votes")
+        votes = vote_relation.related_model.objects.filter(
+            author=user, **{vote_relation.field.attname: OuterRef("pk")},
+        )
+        return self.annotate(vote=Subquery(votes.values("value")))
+
+
+class QuestionQuerySet(EntryQuerySet):
     def newest(self):
         return self.order_by("-created_at", "-pk")
 
@@ -74,11 +85,20 @@ class Question(AuthoredEntry):
         return reverse("question", args=[self.pk])
 
 
-class AnswerQuerySet(models.QuerySet):
+class AnswerQuerySet(EntryQuerySet):
     def for_question(self, question):
         return self.filter(question=question).select_related("author__profile").order_by(
             "-rating", "-created_at", "-pk",
         )
+
+
+    def page_for(self, answer, per_page):
+        precedes = (
+            Q(rating__gt=answer.rating)
+            | Q(rating=answer.rating, created_at__gt=answer.created_at)
+            | Q(rating=answer.rating, created_at=answer.created_at, pk__gt=answer.pk)
+        )
+        return self.filter(question=answer.question).filter(precedes).count() // per_page + 1
 
 
 class Answer(AuthoredEntry):

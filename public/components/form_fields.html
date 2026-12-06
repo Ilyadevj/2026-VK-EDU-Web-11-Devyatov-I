@@ -1,0 +1,25 @@
+{% if form.errors %}
+  <div class="alert alert-danger" role="alert">
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+    {% else %}
+      {{ form_error_message|default:'Проверьте выделенные поля.' }}
+    {% endif %}
+  </div>
+{% endif %}
+{% for field in form %}
+  {% if field.is_hidden %}
+    {{ field }}
+  {% else %}
+    <div>
+      {{ field.label_tag }}
+      {{ field }}
+      {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+      {% if field.errors %}
+        <div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">
+          {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endfor %}

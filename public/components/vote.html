@@ -1,5 +1,12 @@
-<div class="vote" data-vote>
-  <button type="button" class="vote-button" data-value="1" aria-label="Повысить рейтинг" aria-pressed="{% if item.vote == 1 %}true{% else %}false{% endif %}">+</button>
-  <span class="vote-score" data-score aria-live="polite">{{ item.rating }}</span>
-  <button type="button" class="vote-button" data-value="-1" aria-label="Понизить рейтинг" aria-pressed="{% if item.vote == -1 %}true{% else %}false{% endif %}">−</button>
-</div>
+{% if user.is_authenticated %}
+  {% url vote_url as action %}
+  <form class="vote" method="post" action="{{ action }}" data-vote>
+    {% csrf_token %}
+    <input type="hidden" name="id" value="{{ item.pk }}">
+    {% include 'components/vote_controls.html' %}
+  </form>
+{% else %}
+  <div class="vote" tabindex="0" title="Войдите, чтобы голосовать">
+    {% include 'components/vote_controls.html' %}
+  </div>
+{% endif %}
