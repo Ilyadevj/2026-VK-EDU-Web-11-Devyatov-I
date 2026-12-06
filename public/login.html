@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Вход · Разбор{% endblock %}
+{% block content %}
+  {% include 'components/page_heading.html' with heading='Войти' %}
+  <form class="form-panel field-stack" method="post" data-preview-form>
+    {% if request.GET.example == 'error' %}
+      <div class="alert alert-danger" role="alert">Проверьте логин и пароль.</div>
+    {% endif %}
+    <div>
+      <label class="form-label" for="username">Логин</label>
+      <input class="form-control" id="username" name="username" maxlength="150" autocomplete="username" required>
+    </div>
+    <div>
+      <label class="form-label" for="password">Пароль</label>
+      <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <div><button class="btn btn-primary" type="submit">Войти</button></div>
+    <p class="mb-0">Впервые на Разборе? <a href="{% url 'signup' %}">Зарегистрироваться</a></p>
+  </form>
+{% endblock %}

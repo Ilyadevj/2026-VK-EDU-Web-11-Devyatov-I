@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ question.title }} · Разбор{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'index' %}">← К вопросам</a>
+  {% include 'components/question_card.html' with detail=True %}
+  <section class="answers" id="answers">
+    <h2>Ответы</h2>
+    <div class="entries">
+      {% for answer in answers %}
+        {% include 'components/answer_card.html' %}
+      {% empty %}
+        <p class="empty-state">Пока нет ни одного ответа к этому вопросу.</p>
+      {% endfor %}
+    </div>
+    {% include 'components/pagination.html' %}
+  </section>
+  <section class="form-panel answer-form">
+    <h2>Ваш ответ</h2>
+    <form method="post" data-preview-form>
+      <label class="form-label" for="answer-text">Текст ответа</label>
+      <textarea class="form-control" id="answer-text" name="text" rows="5" maxlength="10000" required></textarea>
+      <div class="form-text">До 10 000 символов.</div>
+      <button class="btn btn-primary mt-3" type="submit">Отправить ответ</button>
+    </form>
+  </section>
+{% endblock %}

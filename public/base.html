@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Разбор · Вопросы и ответы{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/brand.png' %}" type="image/png">
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script defer src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</head>
+<body>
+  <a class="visually-hidden-focusable skip-link" href="#content">К содержимому</a>
+  <header class="site-header">
+    <div class="container header-grid">
+      <a class="brand" href="{% url 'index' %}">
+        <img src="{% static 'img/brand.png' %}" alt="" width="34" height="34">
+        Разбор
+      </a>
+      <form class="site-search" role="search" method="get" action="{% url 'index' %}">
+        <label class="visually-hidden" for="site-search">Поиск вопросов</label>
+        <span class="search-icon" aria-hidden="true"></span>
+        <input class="form-control" id="site-search" name="q" type="search" placeholder="Поиск по вопросам…" maxlength="120">
+      </form>
+      <div class="header-actions">
+        <a class="btn btn-primary ask-button" href="{% url 'ask' %}"><span aria-hidden="true">+</span> Задать вопрос</a>
+        {% if preview_user %}
+          <a class="account" href="{% url 'profile' %}">{% include 'components/avatar.html' %} {{ preview_user }}</a>
+          <a class="header-link" href="{% url 'index' %}">Выйти</a>
+        {% else %}
+          <a class="header-link" href="{% url 'login' %}">Войти</a>
+          <a class="btn btn-outline-secondary" href="{% url 'signup' %}">Регистрация</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <div class="container site-content">
+    <div class="row gy-4 gx-lg-5">
+      <main class="col-lg-8" id="content">
+        {% block content %}{% include 'components/page_heading.html' with heading='Вопросы и ответы' %}{% endblock %}
+      </main>
+      <aside class="col-lg-4" aria-label="Сообщество">{% include 'components/sidebar.html' %}</aside>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="{% url 'index' %}">Разбор</a>
+      <span>Вопросы и ответы о веб-разработке</span>
+    </div>
+  </footer>
+  {% if preview %}<script defer src="{% static 'js/preview.js' %}"></script>{% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

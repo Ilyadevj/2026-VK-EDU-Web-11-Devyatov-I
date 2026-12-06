@@ -1,0 +1,8 @@
+{% load static %}
+{% if item.avatar_variant == 1 %}
+  <img class="avatar" src="{% static 'img/avatar-blue.png' %}" alt="" width="36" height="36">
+{% elif item.avatar_variant == 2 %}
+  <img class="avatar" src="{% static 'img/avatar-green.png' %}" alt="" width="36" height="36">
+{% else %}
+  <img class="avatar" src="{% static 'img/avatar.png' %}" alt="" width="36" height="36">
+{% endif %}

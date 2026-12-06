@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Задать вопрос · Разбор{% endblock %}
+{% block content %}
+  {% include 'components/page_heading.html' with heading='Задать вопрос' description='Опишите задачу и добавьте теги по теме.' %}
+  <form class="form-panel field-stack" method="post" data-preview-form>
+    <div>
+      <label class="form-label" for="title">Заголовок</label>
+      <input class="form-control" id="title" name="title" maxlength="160" aria-describedby="title-help" required>
+      <div class="form-text" id="title-help">Кратко опишите проблему. До 160 символов.</div>
+    </div>
+    <div>
+      <label class="form-label" for="text">Текст вопроса</label>
+      <textarea class="form-control" id="text" name="text" rows="7" maxlength="10000" aria-describedby="text-help" required></textarea>
+      <div class="form-text" id="text-help">Укажите, что вы пробовали. До 10 000 символов.</div>
+    </div>
+    <div>
+      <label class="form-label" for="tags">Теги</label>
+      <input class="form-control" id="tags" name="tags" maxlength="124" placeholder="django, python" aria-describedby="tag-help">
+      <div class="form-text" id="tag-help">До трёх тегов через запятую.</div>
+    </div>
+    <div><button class="btn btn-primary" type="submit">Опубликовать вопрос</button></div>
+  </form>
+{% endblock %}

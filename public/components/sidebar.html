@@ -1,0 +1,20 @@
+<section class="side-panel">
+  <h2><span class="side-icon" aria-hidden="true">#</span> Популярные теги</h2>
+  <div class="tags">
+    {% for tag in popular_tags %}
+      <a class="tag" href="{% url 'tag' tag %}">{{ tag }}</a>
+    {% empty %}
+      <p class="empty-note">Пока нет популярных тегов.</p>
+    {% endfor %}
+  </div>
+</section>
+<section class="side-panel">
+  <h2><span class="side-icon side-icon-warm" aria-hidden="true">★</span> Лучшие участники</h2>
+  <ul class="members">
+    {% for member in best_members %}
+      <li>{% include 'components/avatar.html' %}<span>{{ member }}</span></li>
+    {% empty %}
+      <li class="empty-note">Пока нет лучших участников.</li>
+    {% endfor %}
+  </ul>
+</section>

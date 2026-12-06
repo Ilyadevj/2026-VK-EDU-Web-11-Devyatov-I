@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading|default:'Новые вопросы' }} · Разбор{% endblock %}
+{% block content %}
+  {% include 'components/page_heading.html' with heading=heading|default:'Новые вопросы' description='Спрашивайте о веб-разработке и делитесь опытом.' %}
+  <nav class="feed-nav" aria-label="Сортировка вопросов">
+    <a href="{% url 'index' %}" {% if not sort %}aria-current="page"{% endif %}>Новые</a>
+    <a href="{% url 'hot' %}" {% if sort == 'hot' %}aria-current="page"{% endif %}>Лучшие</a>
+  </nav>
+  <div class="entries">
+    {% for question in questions %}
+      {% include 'components/question_card.html' %}
+    {% empty %}
+      <p class="empty-state">Пока нет ни одного вопроса.</p>
+    {% endfor %}
+  </div>
+  {% include 'components/pagination.html' %}
+{% endblock %}
