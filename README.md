@@ -2,36 +2,61 @@
 
 Учебный сервис вопросов и ответов о веб-разработке.
 
-## Локальный запуск
-
-Требуется Python 3.12 или новее.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python manage.py runserver
-```
-
-| Страница | Адрес |
-| --- | --- |
-| Новые вопросы | [`/`](http://localhost:8000/) |
-| Лучшие вопросы | [`/hot/`](http://localhost:8000/hot/) |
-| Вопросы по тегу | [`/tag/django/`](http://localhost:8000/tag/django/) |
-| Вопрос и ответы | [`/question/35/`](http://localhost:8000/question/35/) |
-| Задать вопрос | [`/ask/`](http://localhost:8000/ask/) |
-| Вход | [`/login/`](http://localhost:8000/login/) |
-| Регистрация | [`/signup/`](http://localhost:8000/signup/) |
-| Профиль | [`/profile/`](http://localhost:8000/profile/) |
-
-Для просмотра ошибок добавьте `?example=error` к адресам входа, регистрации или профиля.
-Макеты используют демонстрационные данные и локальные файлы Bootstrap 5.3.8.
-
 ## Запуск в Docker
 
 ```bash
-docker compose up --build
+cp .env.example .env.docker
+docker compose up --build -d
+docker compose exec web python manage.py createsuperuser
 ```
 
-Откройте http://localhost:8000/. Загружаемые файлы хранятся в отдельном volume `media`.
+Откройте http://localhost:8000/. Админка доступна по адресу http://localhost:8000/admin/.
+В `.env.docker` задайте собственные `SECRET_KEY` и `POSTGRES_PASSWORD` перед первым запуском.
+Данные PostgreSQL и пользовательские файлы хранятся в отдельных volumes.
+
+## Локальный запуск
+
+Требуется Python 3.12 или новее. Используйте PostgreSQL из Compose или укажите адрес своей базы в `.env.local`.
+
+```bash
+cp .env.example .env.local
+cp .env.local .env.docker
+docker compose up -d db
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Порт базы на хосте — 55432. Если PostgreSQL уже создан, используйте в обоих файлах параметры действующей базы.
+Django Debug Toolbar доступен при `DEBUG=1`.
+
+## Демонстрационные данные
+
+```bash
+python manage.py fill_db 10001
+# Или через Docker
+docker compose exec web python manage.py fill_db 10001
+```
+
+Каждый запуск добавляет `ratio` пользователей и тегов, `ratio × 10` вопросов,
+`ratio × 100` ответов и `ratio × 200` голосов. Для быстрой проверки используйте
+`fill_db 2`. Это минимальное значение из-за ограничения уникальности голосов.
+
+## Страницы
+
+| Страница | Адрес |
+| --- | --- |
+| Новые вопросы | `/` |
+| Лучшие вопросы | `/hot/` |
+| Вопросы по тегу | `/tag/<тег>/` |
+| Вопрос и ответы | `/question/<id>/` |
+| Задать вопрос | `/ask/` |
+| Вход | `/login/` |
+| Регистрация | `/signup/` |
+| Профиль | `/profile/` |
+| Администрирование | `/admin/` |
+
+Для просмотра макетов ошибок добавьте `?example=error` к адресам входа, регистрации или профиля.

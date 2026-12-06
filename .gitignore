@@ -13,3 +13,5 @@ build/
 /media/
 /static/
 .env
+.env.*
+!.env.example

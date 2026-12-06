@@ -1,5 +1,2 @@
-from .demo import MEMBERS, TAGS
-
-
 def sidebar(request):
-    return {"popular_tags": TAGS, "best_members": MEMBERS, "preview": True}
+    return {"popular_tags": (), "best_members": (), "preview": True}

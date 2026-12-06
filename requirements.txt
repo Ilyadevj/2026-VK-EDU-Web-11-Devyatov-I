@@ -3,3 +3,7 @@ asgiref==3.11.0
 python-dotenv==1.2.1
 sqlparse==0.5.5
 tzdata==2025.3
+django-debug-toolbar==8.0.0
+Faker==40.69.0
+Pillow==13.0.0
+psycopg[binary]==3.3.9

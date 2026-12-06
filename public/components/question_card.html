@@ -5,15 +5,15 @@
       <h1>{{ question.title }}</h1>
       <div class="entry-text">{{ question.text|linebreaksbr }}</div>
     {% else %}
-      <h2><a href="{% url 'question' question.id %}">{{ question.title }}</a></h2>
+      <h2><a href="{{ question.get_absolute_url }}">{{ question.title }}</a></h2>
       <p class="entry-text">{{ question.text|truncatechars:240 }}</p>
     {% endif %}
     <div class="tags">
-      {% for tag in question.tags %}<a class="tag" href="{% url 'tag' tag %}">{{ tag }}</a>{% endfor %}
+      {% for tag in question.tags.all %}<a class="tag" href="{% url 'tag' tag %}">{{ tag }}</a>{% endfor %}
     </div>
     <div class="entry-meta">
       {% include 'components/byline.html' with item=question %}
-      <a class="answer-count" href="{% url 'question' question.id %}#answers">Ответов: {{ question.answer_count }}</a>
+      <a class="answer-count" href="{{ question.get_absolute_url }}#answers">Ответов: {{ question.answer_count }}</a>
     </div>
   </div>
 </article>
