@@ -2,7 +2,7 @@
 
 Учебный сервис вопросов и ответов о веб-разработке.
 
-## Как открыть макеты
+## Локальный запуск
 
 Требуется Python 3.12 или новее.
 
@@ -10,12 +10,12 @@
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 python manage.py runserver
 ```
 
 | Страница | Адрес |
 | --- | --- |
-| Общий макет | [`/layout/`](http://localhost:8000/layout/) |
 | Новые вопросы | [`/`](http://localhost:8000/) |
 | Лучшие вопросы | [`/hot/`](http://localhost:8000/hot/) |
 | Вопросы по тегу | [`/tag/django/`](http://localhost:8000/tag/django/) |
@@ -27,3 +27,11 @@ python manage.py runserver
 
 Для просмотра ошибок добавьте `?example=error` к адресам входа, регистрации или профиля.
 Макеты используют демонстрационные данные и локальные файлы Bootstrap 5.3.8.
+
+## Запуск в Docker
+
+```bash
+docker compose up --build
+```
+
+Откройте http://localhost:8000/. Загружаемые файлы хранятся в отдельном volume `media`.

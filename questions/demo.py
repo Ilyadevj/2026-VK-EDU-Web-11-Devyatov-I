@@ -26,3 +26,35 @@ ANSWERS = [
     dict(id=2, text="Проверьте страницу через Django Debug Toolbar. Сравните число запросов с одной и двадцатью карточками.", author_name=MEMBERS[2],
          created_at=START, rating=4, vote=0, is_correct=False, avatar_variant=2),
 ]
+
+DEMO_IDS = (35, *range(88, 35, -1), *range(34, 0, -1))
+DEMO_QUESTIONS = [
+    {
+        **QUESTIONS[index % len(QUESTIONS)],
+        "id": pk,
+        "title": (
+            QUESTIONS[index % len(QUESTIONS)]["title"] if index < len(QUESTIONS)
+            else f'{QUESTIONS[index % len(QUESTIONS)]["title"]} Опыт проекта {pk}'
+        ),
+        "rating": (12, 8, 3)[index % 3] + index % 5,
+        "answer_count": 42,
+        "created_at": START - timedelta(hours=index),
+        "tags": (
+            QUESTIONS[index % len(QUESTIONS)]["tags"] if index < 3
+            else (TAGS[index % len(TAGS)], TAGS[(index + 2) % len(TAGS)])
+        ),
+    }
+    for index, pk in enumerate(DEMO_IDS)
+]
+
+
+def answers_for(question):
+    return [
+        {
+            **ANSWERS[index % len(ANSWERS)],
+            "id": index + 1,
+            "created_at": question["created_at"] + timedelta(minutes=index + 1),
+            "is_correct": index == 0,
+        }
+        for index in range(question["answer_count"])
+    ]
