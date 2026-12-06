@@ -12,7 +12,7 @@
   <h2><span class="side-icon side-icon-warm" aria-hidden="true">★</span> Лучшие участники</h2>
   <ul class="members">
     {% for member in best_members %}
-      <li>{% include 'components/avatar.html' %}<span>{{ member }}</span></li>
+      <li>{% include 'components/avatar.html' with avatar_url=member.avatar_url %}<span>{{ member.name }}</span></li>
     {% empty %}
       <li class="empty-note">Пока нет лучших участников.</li>
     {% endfor %}

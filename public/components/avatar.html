@@ -1,5 +1,7 @@
 {% load static %}
-{% if profile.avatar %}
+{% if avatar_url %}
+  <img class="avatar" src="{{ avatar_url }}" alt="" width="36" height="36">
+{% elif profile.avatar %}
   <img class="avatar" src="{{ profile.avatar.url }}" alt="" width="36" height="36">
 {% else %}
   <img class="avatar" src="{% static 'img/avatar.png' %}" alt="" width="36" height="36">

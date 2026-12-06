@@ -1,0 +1,10 @@
+{
+  "channel": {
+    "namespaces": [
+      {
+        "name": "question",
+        "allow_subscribe_for_client": true
+      }
+    ]
+  }
+}

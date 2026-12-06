@@ -1,26 +1,50 @@
+x-app: &app
+  build: .
+  env_file: .env.docker
+  environment:
+    DB_HOST: db
+    DB_PORT: 5432
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+    REALTIME_API_URL: http://centrifugo:8000/api
+    EMAIL_HOST: maildev
+  volumes:
+    - .:/app
+    - media:/app/media
+
 services:
   web:
-    build: .
+    <<: *app
     ports:
       - "127.0.0.1:8000:8000"
-    env_file:
-      - path: .env.docker
-        required: true
-    environment:
-      DB_HOST: db
-      DB_PORT: 5432
     command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
-    volumes:
-      - .:/app
-      - media:/app/media
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery:
+    <<: *app
+    command: celery -A application worker --loglevel=INFO --concurrency=2
+    depends_on:
+      web:
+        condition: service_started
+      redis:
+        condition: service_healthy
+
+  celerybeat:
+    <<: *app
+    command: celery -A application beat --loglevel=INFO
+    depends_on:
+      celery:
+        condition: service_started
+      redis:
+        condition: service_healthy
+
   db:
     image: postgres:16-alpine
-    env_file:
-      - path: .env.docker
-        required: true
+    env_file: .env.docker
     ports:
       - "127.0.0.1:55432:5432"
     volumes:
@@ -31,6 +55,35 @@ services:
       timeout: 3s
       retries: 20
 
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports:
+      - "127.0.0.1:56379:6379"
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  centrifugo:
+    image: centrifugo/centrifugo:v6.10.5
+    env_file: .env.docker
+    volumes:
+      - ./deploy/centrifugo.json:/centrifugo/config.json:ro
+    command: centrifugo -c /centrifugo/config.json
+    ports:
+      - "127.0.0.1:8082:8000"
+
+  maildev:
+    image: maildev/maildev:2.2.1
+    ports:
+      - "127.0.0.1:1080:1080"
+      - "127.0.0.1:1025:1025"
+
 volumes:
   media:
   postgres:
+  redis:

@@ -1,0 +1,6 @@
+{% extends 'questions/index.html' %}
+{% block feed_navigation %}
+  {% if query %}<p>По запросу «{{ query }}»</p>{% endif %}
+  <p class="mb-3"><a class="back-link mb-0" href="{% url 'index' %}">← Все вопросы</a></p>
+{% endblock %}
+{% block empty_listing %}<p class="empty-state">По вашему запросу ничего не найдено.</p>{% endblock %}

@@ -1,9 +1,18 @@
+import re
+
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db import models
 from django.db.models import Count, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone
+
+
+QUESTION_SEARCH = SearchVector("title", weight="A", config="simple") + SearchVector(
+    "text", weight="B", config="simple",
+)
 
 
 class Tag(models.Model):
@@ -54,6 +63,17 @@ class QuestionQuerySet(EntryQuerySet):
     def by_tag(self, tag):
         return self.filter(tags=tag).best()
 
+    def search(self, text):
+        terms = list(dict.fromkeys(re.findall(r"[^\W_]+", text.casefold()[:120])))[:10]
+        if not terms:
+            return self.none()
+        query = SearchQuery(" & ".join(f"{term}:*" for term in terms), config="simple", search_type="raw")
+        return (
+            self.annotate(search_vector=QUESTION_SEARCH)
+            .filter(search_vector=query).annotate(relevance=SearchRank(QUESTION_SEARCH, query))
+            .order_by("-relevance", "-rating", "-created_at", "-pk")
+        )
+
     def for_cards(self):
         answers = Answer.objects.filter(question_id=OuterRef("pk")).order_by()
         counts = answers.values("question_id").annotate(total=Count("pk")).values("total")
@@ -76,6 +96,7 @@ class Question(AuthoredEntry):
         indexes = [
             models.Index(fields=["-created_at", "-id"], name="question_new_idx"),
             models.Index(fields=["-rating", "-created_at", "-id"], name="question_hot_idx"),
+            GinIndex(QUESTION_SEARCH, name="question_search_idx"),
         ]
 
     def __str__(self):
